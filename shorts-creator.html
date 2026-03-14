@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHORTS SCRIPT</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Mono:wght@300;400&family=Noto+Sans+JP:wght@300;400;500&display=swap');
+  :root{--bg:#0a0a0a;--surface:#111;--border:#222;--accent:#e8c97a;--accent2:#c45c3a;--blue:#7ab8e8;--text:#e8e4dc;--muted:#666;--card:#141414;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Noto Sans JP',sans-serif;font-weight:300;min-height:100vh;}
+  header{text-align:center;padding:44px 24px 32px;border-bottom:1px solid var(--border);}
+  header h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:700;letter-spacing:-0.02em;}
+  header h1 span{color:var(--accent);font-style:italic;}
+  header p{margin-top:6px;color:var(--muted);font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.18em;text-transform:uppercase;}
+  .tabs{display:flex;border-bottom:1px solid var(--border);padding:0 24px;}
+  .tab{background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);cursor:pointer;font-family:'DM Mono',monospace;font-size:0.72rem;letter-spacing:0.15em;padding:14px 22px;text-transform:uppercase;transition:color .2s,border-color .2s;margin-bottom:-1px;}
+  .tab:hover{color:var(--text);}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+  .tab .tab-num{display:inline-block;width:18px;height:18px;background:var(--border);border-radius:50%;font-size:0.6rem;line-height:18px;text-align:center;margin-right:8px;transition:background .2s;}
+  .tab.active .tab-num{background:var(--accent);color:#0a0a0a;}
+  .panel{display:none;padding:36px 24px;max-width:960px;margin:0 auto;}
+  .panel.active{display:block;}
+  .section-title{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;margin-bottom:6px;}
+  .section-sub{font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.12em;color:var(--muted);text-transform:uppercase;margin-bottom:24px;}
+  .btn{background:var(--accent);border:none;border-radius:2px;color:#0a0a0a;cursor:pointer;font-family:'DM Mono',monospace;font-size:0.72rem;font-weight:400;letter-spacing:0.12em;padding:11px 18px;text-transform:uppercase;transition:opacity .2s,transform .1s;white-space:nowrap;}
+  .btn:hover{opacity:.85;}
+  .btn:active{transform:scale(.98);}
+  .btn:disabled{opacity:.3;cursor:default;}
+  .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted);}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent);opacity:1;}
+  .btn-full{width:100%;padding:16px;font-size:0.8rem;}
+  .apikey-box{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:0 2px 2px 0;padding:16px 20px;margin-bottom:24px;}
+  .ak-label{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.15em;color:var(--accent);text-transform:uppercase;margin-bottom:8px;}
+  .apikey-row{display:flex;gap:10px;align-items:center;}
+  .apikey-row input{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:2px;color:var(--text);font-family:'DM Mono',monospace;font-size:0.82rem;padding:10px 14px;outline:none;transition:border-color .2s;}
+  .apikey-row input:focus{border-color:var(--accent);}
+  .ak-status{font-family:'DM Mono',monospace;font-size:0.68rem;margin-top:6px;color:var(--muted);}
+  .ak-ok{color:#7ae8a0!important;}
+  .ak-err{color:var(--accent2)!important;}
+  .criteria-box{background:var(--card);border:1px solid var(--border);border-radius:2px;padding:18px 22px;margin-bottom:24px;}
+  .cb-title{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.15em;color:var(--muted);text-transform:uppercase;margin-bottom:14px;}
+  .criteria-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;}
+  .criteria-item{background:var(--bg);border:1px solid var(--border);border-radius:2px;padding:12px 14px;}
+  .ci-name{font-size:0.82rem;font-weight:500;margin-bottom:4px;}
+  .ci-desc{font-size:0.75rem;color:var(--muted);line-height:1.5;}
+  .analysis-top{display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap;}
+  .analysis-top input{flex:1;min-width:200px;background:var(--card);border:1px solid var(--border);border-radius:2px;color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:0.88rem;padding:10px 14px;outline:none;transition:border-color .2s;}
+  .analysis-top input:focus{border-color:var(--accent);}
+  .analysis-top select{background:var(--card);border:1px solid var(--border);border-radius:2px;color:var(--text);font-family:'DM Mono',monospace;font-size:0.75rem;padding:10px 14px;outline:none;cursor:pointer;}
+  .rank-table{width:100%;border-collapse:collapse;}
+  .rank-table thead tr{border-bottom:1px solid var(--border);}
+  .rank-table th{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.15em;color:var(--muted);text-transform:uppercase;padding:8px 10px;text-align:left;font-weight:400;}
+  .rank-table td{padding:11px 10px;font-size:0.85rem;border-bottom:1px solid #1a1a1a;vertical-align:middle;}
+  .rank-table tbody tr{transition:background .15s;}
+  .rank-table tbody tr:hover{background:var(--card);}
+  .rank-num{font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--muted);width:36px;}
+  .rank-num.top{color:var(--accent);}
+  .score-bar-wrap{display:flex;align-items:center;gap:8px;min-width:120px;}
+  .score-bar{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+  .score-bar-fill{height:100%;border-radius:2px;}
+  .score-val{font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent);width:28px;text-align:right;}
+  .breakdown-row{display:flex;gap:3px;flex-wrap:wrap;margin-top:4px;}
+  .breakdown-chip{font-family:'DM Mono',monospace;font-size:0.56rem;padding:2px 5px;border-radius:2px;background:var(--border);color:var(--muted);}
+  .badge{display:inline-block;font-family:'DM Mono',monospace;font-size:0.6rem;letter-spacing:0.08em;padding:3px 8px;border-radius:2px;text-transform:uppercase;}
+  .badge-hot{background:#3a1a0a;color:var(--accent2);border:1px solid var(--accent2);}
+  .badge-ok{background:#1a2a1a;color:#7ae8a0;border:1px solid #7ae8a0;}
+  .badge-low{background:#1a1a2a;color:var(--blue);border:1px solid var(--blue);}
+  .tmdb-controls{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+  .tmdb-controls input{flex:1;min-width:200px;background:var(--card);border:1px solid var(--border);border-radius:2px;color:var(--text);font-family:'Noto Sans JP',sans-serif;font-size:0.88rem;padding:11px 16px;outline:none;transition:border-color .2s;}
+  .tmdb-controls input:focus{border-color:var(--accent);}
+  .movie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;max-height:340px;overflow-y:auto;margin-bottom:20px;padding-right:2px;}
+  .movie-grid::-webkit-scrollbar{width:3px;}
+  .movie-grid::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+  .movie-card{background:var(--bg);border:1px solid var(--border);border-radius:2px;cursor:pointer;padding:13px;transition:border-color .2s;position:relative;}
+  .movie-card:hover{border-color:#444;}
+  .movie-card.selected{border-color:var(--accent);background:#191500;}
+  .mc-title{font-size:0.87rem;font-weight:500;line-height:1.4;margin-bottom:4px;}
+  .mc-meta{font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--muted);}
+  .mc-vote{position:absolute;top:10px;right:10px;background:var(--border);border-radius:2px;font-family:'DM Mono',monospace;font-size:0.6rem;padding:2px 6px;color:var(--accent);}
+  .selected-bar{display:flex;align-items:center;justify-content:space-between;background:#191500;border:1px solid var(--accent);border-radius:2px;padding:14px 18px;margin-bottom:16px;}
+  .sb-title{font-family:'Playfair Display',serif;font-size:1.1rem;}
+  .sb-meta{font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--muted);margin-top:2px;}
+  .output-card{background:var(--card);border:1px solid var(--border);border-radius:2px;padding:24px;margin-bottom:16px;position:relative;animation:fadeUp .35s ease;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  .oc-label{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.18em;color:var(--accent2);text-transform:uppercase;margin-bottom:12px;}
+  .oc-body{font-size:0.93rem;line-height:1.9;white-space:pre-wrap;}
+  .copy-abs{position:absolute;top:16px;right:16px;padding:5px 11px;font-size:0.6rem;}
+  .info-banner{background:var(--card);border:1px solid var(--border);border-left:3px solid var(--blue);border-radius:0 2px 2px 0;padding:14px 18px;font-size:0.83rem;color:var(--muted);margin-bottom:24px;line-height:1.6;}
+  .info-banner strong{color:var(--text);font-weight:500;}
+  .scene-card{background:var(--card);border:1px solid var(--border);border-radius:2px;padding:20px 22px;margin-bottom:12px;animation:fadeUp .35s ease;}
+  .sc-header{display:flex;align-items:baseline;gap:12px;margin-bottom:10px;}
+  .sc-num{font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.12em;color:var(--accent);}
+  .sc-dur{font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--muted);}
+  .sc-desc{font-size:0.85rem;color:var(--text);margin-bottom:12px;line-height:1.6;}
+  .sc-prompt-label{font-family:'DM Mono',monospace;font-size:0.58rem;color:var(--muted);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:6px;}
+  .sc-prompt{font-family:'DM Mono',monospace;font-size:0.78rem;color:#a8c8e0;background:#0d151d;border:1px solid #1a2a38;border-radius:2px;padding:12px 14px;line-height:1.65;}
+  .timing-vis{display:flex;gap:3px;height:6px;border-radius:3px;overflow:hidden;margin-bottom:20px;}
+  .tv-seg{height:100%;border-radius:1px;}
+  .loading-row{display:flex;align-items:center;gap:12px;padding:20px 0;color:var(--muted);font-family:'DM Mono',monospace;font-size:0.72rem;letter-spacing:0.1em;}
+  .spinner{width:15px;height:15px;border:1px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .75s linear infinite;flex-shrink:0;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .toast{position:fixed;bottom:28px;right:28px;background:var(--accent);color:#0a0a0a;font-family:'DM Mono',monospace;font-size:0.72rem;letter-spacing:0.1em;padding:11px 18px;border-radius:2px;transform:translateY(60px);opacity:0;transition:all .25s;z-index:200;}
+  .toast.show{transform:translateY(0);opacity:1;}
+  .hidden{display:none!important;}
+  .err-msg{color:var(--accent2);font-family:'DM Mono',monospace;font-size:0.75rem;padding:8px 0;}
+</style>
+</head>
+<body>
+<header>
+  <h1>SHORTS <span>SCRIPT</span></h1>
+  <p>YouTube Shorts × Cinema — Analysis / Scenario / Sora Prompts</p>
+</header>
+<nav class="tabs">
+  <button class="tab active" onclick="switchTab(0)"><span class="tab-num">1</span>分析</button>
+  <button class="tab" onclick="switchTab(1)"><span class="tab-num">2</span>シナリオ作成</button>
+  <button class="tab" onclick="switchTab(2)"><span class="tab-num">3</span>プロンプト作成</button>
+</nav>
+
+<!-- TAB 1 -->
+<div class="panel active" id="panel0">
+  <div class="section-title">バズりやすさ分析</div>
+  <div class="section-sub">TMDBの映画データをもとにYouTube Shortsでのバズ予測スコアを算出</div>
+  <div class="apikey-box">
+    <div class="ak-label">TMDB API Key（必須）</div>
+    <div class="apikey-row">
+      <input type="password" id="tmdbKey1" placeholder="TMDBのAPIキー（v3）を入力..." />
+      <button class="btn" onclick="verifyKey()">確認</button>
+    </div>
+    <div class="ak-status" id="keyStatus">APIキーは <a href="https://www.themoviedb.org/settings/api" target="_blank" style="color:var(--accent);">themoviedb.org → 設定 → API</a> から無料取得できます</div>
+  </div>
+  <div class="criteria-box">
+    <div class="cb-title">📊 バズスコアの判定根拠（5項目・合計100点）</div>
+    <div class="criteria-grid">
+      <div class="criteria-item"><div class="ci-name">① 知名度 <span style="color:var(--accent);font-size:0.7rem;">最大25点</span></div><div class="ci-desc">TMDBの人気度・投票数から日本の若年層における認知度を推定</div></div>
+      <div class="criteria-item"><div class="ci-name">② ストーリー引力 <span style="color:var(--accent);font-size:0.7rem;">最大25点</span></div><div class="ci-desc">謎・驚き・感動の要素。ネタバレ禁止型紹介動画との相性の良さ</div></div>
+      <div class="criteria-item"><div class="ci-name">③ 視覚インパクト <span style="color:var(--accent);font-size:0.7rem;">最大20点</span></div><div class="ci-desc">サムネイル映え・映像的な印象の強さ</div></div>
+      <div class="criteria-item"><div class="ci-name">④ SNS拡散性 <span style="color:var(--accent);font-size:0.7rem;">最大20点</span></div><div class="ci-desc">感情を動かすテーマ。共有・コメントを誘発しやすさ</div></div>
+      <div class="criteria-item"><div class="ci-name">⑤ 競合差別化 <span style="color:var(--accent);font-size:0.7rem;">最大10点</span></div><div class="ci-desc">同様のShortsがまだ少ない「穴場度」</div></div>
+    </div>
+  </div>
+  <div class="analysis-top">
+    <input type="text" id="anSearchInput" placeholder="映画タイトルで検索（空欄で人気作を取得）..." />
+    <button class="btn" onclick="fetchAndAnalyze()">▶ 取得 &amp; AI分析</button>
+    <select id="sortSelect" onchange="renderRankTable()">
+      <option value="score">スコア順</option>
+      <option value="title">タイトル順</option>
+      <option value="year">年代順</option>
+    </select>
+    <span id="analysisStatus" style="font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--muted);"></span>
+  </div>
+  <div id="analysisLoading" class="loading-row hidden"><div class="spinner"></div><span id="analysisMsg">取得中...</span></div>
+  <div id="analysisErr" class="err-msg hidden"></div>
+  <div id="rankTableWrap" class="hidden">
+    <table class="rank-table">
+      <thead><tr>
+        <th style="width:40px">順位</th><th>映画タイトル</th><th>バズスコア</th>
+        <th>判定</th><th>スコア内訳</th><th>一言理由</th>
+      </tr></thead>
+      <tbody id="rankBody"></tbody>
+    </table>
+  </div>
+  <div id="analysisEmpty" style="color:var(--muted);font-size:0.85rem;padding:8px 0;">TMDBのAPIキーを入力して「取得 &amp; AI分析」を実行してください。</div>
+</div>
+
+<!-- TAB 2 -->
+<div class="panel" id="panel1">
+  <div class="section-title">シナリオ作成</div>
+  <div class="section-sub">映画を選んで45〜50秒のナレーション台本を生成</div>
+  <div class="apikey-box">
+    <div class="ak-label">TMDB API Key</div>
+    <div class="apikey-row">
+      <input type="password" id="tmdbKey2" placeholder="分析タブで入力済みの場合は自動反映されます" />
+      <button class="btn btn-ghost" onclick="syncKey()">反映</button>
+    </div>
+  </div>
+  <div class="tmdb-controls">
+    <input type="text" id="scSearch" placeholder="映画タイトルを検索（TMDB）..." onkeydown="if(event.key==='Enter')fetchScMovies()" />
+    <button class="btn" onclick="fetchScMovies()">検索</button>
+    <button class="btn btn-ghost" onclick="fetchScPopular()">人気作を表示</button>
+  </div>
+  <div id="scMovieLoading" class="loading-row hidden"><div class="spinner"></div><span>検索中...</span></div>
+  <div id="scMovieErr" class="err-msg hidden"></div>
+  <div class="movie-grid" id="scMovieGrid"></div>
+  <div id="scSelectedBar" class="selected-bar hidden">
+    <div><div class="sb-title" id="scSelTitle">—</div><div class="sb-meta" id="scSelMeta">—</div></div>
+    <button class="btn btn-ghost" onclick="clearScMovie()" style="font-size:0.6rem;padding:6px 12px;">解除</button>
+  </div>
+  <button class="btn btn-full" id="scGenBtn" onclick="generateScenario()" disabled>▶ シナリオを生成する</button>
+  <div id="scLoading" class="loading-row hidden"><div class="spinner"></div><span>シナリオ生成中...</span></div>
+  <div id="scOutput" class="hidden" style="margin-top:24px;">
+    <div class="output-card">
+      <div class="oc-label">Narration Script（45〜50秒）</div>
+      <button class="btn btn-ghost copy-abs" onclick="copyEl('scText')">COPY</button>
+      <div class="oc-body" id="scText"></div>
+    </div>
+    <div class="output-card" style="padding:16px 24px;">
+      <div class="oc-label">推定読み上げ時間</div>
+      <div style="font-family:'DM Mono',monospace;font-size:0.9rem;color:var(--accent);" id="scDur"></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:4px;">
+      <button class="btn btn-ghost" style="flex:1;" onclick="generateScenario()">再生成</button>
+      <button class="btn" style="flex:1;" onclick="switchTab(2);checkPromptTab()">▶ プロンプト作成へ</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3 -->
+<div class="panel" id="panel2">
+  <div class="section-title">Sora プロンプト作成</div>
+  <div class="section-sub">シナリオをシーンに分割し、Sora向け動画生成プロンプトを出力</div>
+  <div class="info-banner"><strong>注意：</strong> SoraはAPIが非公開のため、生成したプロンプトはコピーしてSoraへ貼り付けて使用してください。</div>
+  <div id="prNoScenario" style="color:var(--muted);font-size:0.85rem;">先に「シナリオ作成」タブでシナリオを生成してください。</div>
+  <div id="prReady" class="hidden">
+    <div class="selected-bar" style="margin-bottom:20px;">
+      <div><div class="sb-title" id="prTitle">—</div><div class="sb-meta" id="prMeta">—</div></div>
+      <button class="btn" onclick="generatePrompts()">▶ プロンプト生成</button>
+    </div>
+  </div>
+  <div id="prLoading" class="loading-row hidden"><div class="spinner"></div><span>シーン分割・プロンプト生成中...</span></div>
+  <div id="prOutput" class="hidden" style="margin-top:8px;">
+    <div class="timing-vis" id="prTiming"></div>
+    <div id="prScenes"></div>
+    <div style="margin-top:8px;"><button class="btn btn-ghost" onclick="generatePrompts()">再生成</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">コピーしました</div>
+
+<script>
+let tmdbKey = '';
+let analysisData = [];
+let selectedMovie = null;
+let currentScenario = '';
+let currentScMovie = null;
+
+function switchTab(i) {
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',i===j));
+  document.querySelectorAll('.panel').forEach((p,j)=>p.classList.toggle('active',i===j));
+}
+
+function getKey() {
+  return tmdbKey
+    || document.getElementById('tmdbKey1').value.trim()
+    || document.getElementById('tmdbKey2').value.trim();
+}
+
+async function verifyKey() {
+  const k = document.getElementById('tmdbKey1').value.trim();
+  const st = document.getElementById('keyStatus');
+  if (!k) return;
+  st.textContent = '確認中...'; st.className = 'ak-status';
+  try {
+    const r = await fetch(`https://api.themoviedb.org/3/configuration?api_key=${k}`);
+    if (r.ok) {
+      tmdbKey = k;
+      document.getElementById('tmdbKey2').value = k;
+      st.textContent = '✓ APIキーが確認できました'; st.className = 'ak-status ak-ok';
+    } else {
+      st.textContent = '✗ APIキーが無効です'; st.className = 'ak-status ak-err';
+    }
+  } catch { st.textContent = '✗ 接続エラー'; st.className = 'ak-status ak-err'; }
+}
+
+function syncKey() {
+  const k = document.getElementById('tmdbKey2').value.trim();
+  if (k) { tmdbKey = k; document.getElementById('tmdbKey1').value = k; }
+}
+
+async function tmdbFetch(path) {
+  const k = getKey();
+  if (!k) throw new Error('TMDBのAPIキーを入力してください');
+  const sep = path.includes('?') ? '&' : '?';
+  const r = await fetch(`https://api.themoviedb.org/3${path}${sep}api_key=${k}&language=ja-JP`);
+  if (!r.ok) throw new Error(`TMDB APIエラー: ${r.status}`);
+  return r.json();
+}
+
+// TAB1
+async function fetchAndAnalyze() {
+  const k = getKey();
+  if (!k) { showErr('analysisErr','TMDBのAPIキーを入力してください'); return; }
+  tmdbKey = k;
+  document.getElementById('analysisLoading').classList.remove('hidden');
+  document.getElementById('analysisErr').classList.add('hidden');
+  document.getElementById('rankTableWrap').classList.add('hidden');
+  document.getElementById('analysisEmpty').classList.add('hidden');
+  document.getElementById('analysisStatus').textContent = '';
+
+  try {
+    const q = document.getElementById('anSearchInput').value.trim();
+    let movies = [];
+    document.getElementById('analysisMsg').textContent = 'TMDBから映画データを取得中...';
+
+    if (q) {
+      const d = await tmdbFetch(`/search/movie?query=${encodeURIComponent(q)}`);
+      movies = (d.results||[]).slice(0,20);
+    } else {
+      const [p1,p2] = await Promise.all([
+        tmdbFetch('/movie/popular?page=1'),
+        tmdbFetch('/movie/popular?page=2'),
+      ]);
+      movies = [...(p1.results||[]),...(p2.results||[])].slice(0,40);
+    }
+    if (!movies.length) { showErr('analysisErr','映画が見つかりませんでした'); return; }
+
+    const items = movies.map(m=>({
+      id:m.id,
+      title:m.title||m.original_title,
+      originalTitle:m.original_title,
+      year:m.release_date?m.release_date.slice(0,4):'?',
+      popularity:Math.round(m.popularity||0),
+      voteAvg:m.vote_average||0,
+      voteCount:m.vote_count||0,
+      overview:(m.overview||'').slice(0,100),
+    }));
+
+    // 10本ずつバッチ処理
+    const batchSize = 10;
+    let all = [];
+    for (let i=0;i<items.length;i+=batchSize) {
+      document.getElementById('analysisMsg').textContent = `AI分析中... ${Math.min(i+batchSize,items.length)}/${items.length}本`;
+      const batch = items.slice(i,i+batchSize);
+      const r = await analyzeBatch(batch);
+      all = all.concat(r);
+    }
+    analysisData = all;
+    document.getElementById('analysisStatus').textContent = `${all.length}本を分析完了`;
+    renderRankTable();
+  } catch(e) {
+    showErr('analysisErr', e.message);
+  } finally {
+    document.getElementById('analysisLoading').classList.add('hidden');
+  }
+}
+
+async function analyzeBatch(batch) {
+  const listText = batch.map(m=>
+    `タイトル:${m.title} / ${m.year}年 / 人気度:${m.popularity} / 評点:${m.voteAvg}(${m.voteCount}票) / 概要:${m.overview}`
+  ).join('\n');
+
+  const prompt = `YouTube Shortsのバズりやすさを以下の5項目で採点してください。
+
+採点基準:
+①知名度(0-25): TMDB人気度・投票数から日本若年層の認知度を推定
+②ストーリー引力(0-25): 謎・驚き・感動。ネタバレ禁止紹介動画との相性
+③視覚インパクト(0-20): サムネイル映え・映像的印象の強さ
+④SNS拡散性(0-20): 感情を動かすテーマ・共有しやすさ
+⑤競合差別化(0-10): 同様のShortsがまだ少ない穴場度
+
+映画リスト:
+${listText}
+
+JSON配列のみで返答（前置き・説明・バッククォート一切不要）:
+[{"title":"タイトル","score":合計点,"verdict":"hot|ok|low","c1":①点,"c2":②点,"c3":③点,"c4":④点,"c5":⑤点,"reason":"20字以内の理由"}]
+verdict基準: 75以上=hot, 50-74=ok, 49以下=low`;
+
+  const res = await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:2000,messages:[{role:"user",content:prompt}]})
+  });
+  if (!res.ok) throw new Error(`Claude APIエラー: ${res.status}`);
+  const data = await res.json();
+  const raw = data.content.map(b=>b.text||'').join('');
+  const match = raw.match(/\[[\s\S]*\]/);
+  if (!match) throw new Error('AI応答のパースに失敗しました: ' + raw.slice(0,100));
+  return JSON.parse(match[0]);
+}
+
+function renderRankTable() {
+  if (!analysisData.length) return;
+  const sort = document.getElementById('sortSelect').value;
+  let data = [...analysisData];
+  if (sort==='score') data.sort((a,b)=>b.score-a.score);
+  else if (sort==='title') data.sort((a,b)=>a.title.localeCompare(b.title,'ja'));
+  else data.sort((a,b)=>(b.year||'')>(a.year||'')?1:-1);
+
+  document.getElementById('rankBody').innerHTML = data.map((d,i)=>{
+    const color = d.score>=75?'#e8c97a':d.score>=50?'#a0c078':'#7ab8e8';
+    const badge = d.verdict==='hot'?'<span class="badge badge-hot">🔥 高バズ</span>':d.verdict==='ok'?'<span class="badge badge-ok">✓ 普通</span>':'<span class="badge badge-low">− 低め</span>';
+    const chips = [d.c1!=null?`①${d.c1}`:'',d.c2!=null?`②${d.c2}`:'',d.c3!=null?`③${d.c3}`:'',d.c4!=null?`④${d.c4}`:'',d.c5!=null?`⑤${d.c5}`:'']
+      .filter(Boolean).map(s=>`<span class="breakdown-chip">${s}</span>`).join('');
+    return `<tr>
+      <td class="rank-num${i<3?' top':''}">${i+1}</td>
+      <td><strong>${d.title}</strong></td>
+      <td><div class="score-bar-wrap"><div class="score-bar"><div class="score-bar-fill" style="width:${d.score}%;background:${color}"></div></div><div class="score-val">${d.score}</div></div></td>
+      <td>${badge}</td>
+      <td><div class="breakdown-row">${chips}</div></td>
+      <td style="font-size:0.78rem;color:var(--muted);">${d.reason||''}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('rankTableWrap').classList.remove('hidden');
+}
+
+// TAB2
+async function fetchScMovies() {
+  const q = document.getElementById('scSearch').value.trim();
+  if (!q) return;
+  const k = getKey();
+  if (!k) { showErr('scMovieErr','APIキーを入力してください'); return; }
+  tmdbKey = k;
+  document.getElementById('scMovieLoading').classList.remove('hidden');
+  document.getElementById('scMovieErr').classList.add('hidden');
+  try {
+    const d = await tmdbFetch(`/search/movie?query=${encodeURIComponent(q)}`);
+    renderScGrid(d.results||[]);
+  } catch(e) { showErr('scMovieErr',e.message); }
+  finally { document.getElementById('scMovieLoading').classList.add('hidden'); }
+}
+
+async function fetchScPopular() {
+  const k = getKey();
+  if (!k) { showErr('scMovieErr','APIキーを入力してください'); return; }
+  tmdbKey = k;
+  document.getElementById('scMovieLoading').classList.remove('hidden');
+  document.getElementById('scMovieErr').classList.add('hidden');
+  try {
+    const d = await tmdbFetch('/movie/popular?page=1');
+    renderScGrid(d.results||[]);
+  } catch(e) { showErr('scMovieErr',e.message); }
+  finally { document.getElementById('scMovieLoading').classList.add('hidden'); }
+}
+
+function renderScGrid(movies) {
+  const grid = document.getElementById('scMovieGrid');
+  if (!movies.length) { grid.innerHTML='<div style="color:var(--muted);font-size:0.85rem;">見つかりませんでした</div>'; return; }
+  grid.innerHTML = movies.slice(0,30).map(m=>{
+    const title = m.title||m.original_title;
+    const year = m.release_date?m.release_date.slice(0,4):'?';
+    const vote = m.vote_average?m.vote_average.toFixed(1):'?';
+    const sel = selectedMovie?.id===m.id;
+    const obj = {id:m.id,title,originalTitle:m.original_title,year,vote,overview:m.overview||''};
+    return `<div class="movie-card${sel?' selected':''}" data-id="${m.id}" onclick="selectScMovie(${JSON.stringify(obj).replace(/"/g,'&quot;')})">
+      <div class="mc-vote">${vote}</div>
+      <div class="mc-title">${title}</div>
+      <div class="mc-meta">${year}</div>
+    </div>`;
+  }).join('');
+}
+
+function selectScMovie(m) {
+  selectedMovie = m;
+  document.querySelectorAll('#scMovieGrid .movie-card').forEach(c=>c.classList.toggle('selected',c.dataset.id==m.id));
+  document.getElementById('scSelTitle').textContent = m.title;
+  document.getElementById('scSelMeta').textContent = `${m.year} · 評点 ${m.vote} · ${m.originalTitle}`;
+  document.getElementById('scSelectedBar').classList.remove('hidden');
+  document.getElementById('scGenBtn').disabled = false;
+}
+
+function clearScMovie() {
+  selectedMovie = null;
+  document.querySelectorAll('#scMovieGrid .movie-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('scSelectedBar').classList.add('hidden');
+  document.getElementById('scGenBtn').disabled = true;
+  document.getElementById('scOutput').classList.add('hidden');
+}
+
+async function generateScenario() {
+  if (!selectedMovie) return;
+  document.getElementById('scLoading').classList.remove('hidden');
+  document.getElementById('scOutput').classList.add('hidden');
+  document.getElementById('scGenBtn').disabled = true;
+  const m = selectedMovie;
+  const prompt = `あなたはYouTube Shortsのシナリオライターです。
+映画「${m.title}」（原題:${m.originalTitle}, ${m.year}年）のYouTube Shorts用ナレーションシナリオを作成してください。
+参考情報: ${m.overview}
+
+ルール:
+- 冒頭は映画タイトルを一切言わない
+- 視聴者に「どの映画か？」と気づかせながら引きつける書き方
+- ラスト・オチ・結末は絶対に言わない（映画を見に行かせるため）
+- 最後だけ映画タイトルを言及する（「映画タイトルは〇〇」という形で）
+- 読み上げ45〜50秒を目標（目安: 220〜250文字）
+- 自然な日本語ナレーション文体
+
+JSON形式のみで返答（前置き・説明・バッククォート一切不要）:
+{"scenario":"ナレーション全文（改行は\\nで）","estimatedSeconds":数値}`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,messages:[{role:"user",content:prompt}]})
+    });
+    if (!res.ok) throw new Error(`Claude APIエラー: ${res.status}`);
+    const data = await res.json();
+    const raw = data.content.map(b=>b.text||'').join('');
+    const match = raw.match(/\{[\s\S]*\}/);
+    if (!match) throw new Error('応答のパースに失敗しました');
+    const json = JSON.parse(match[0]);
+    currentScenario = json.scenario;
+    currentScMovie = m;
+    document.getElementById('scText').textContent = json.scenario;
+    document.getElementById('scDur').textContent = `推定 ${json.estimatedSeconds} 秒（目標: 45〜50秒）`;
+    document.getElementById('scOutput').classList.remove('hidden');
+  } catch(e) { alert('生成に失敗しました: ' + e.message); }
+  finally {
+    document.getElementById('scLoading').classList.add('hidden');
+    document.getElementById('scGenBtn').disabled = false;
+  }
+}
+
+// TAB3
+function checkPromptTab() {
+  if (currentScenario && currentScMovie) {
+    document.getElementById('prNoScenario').classList.add('hidden');
+    document.getElementById('prReady').classList.remove('hidden');
+    document.getElementById('prTitle').textContent = currentScMovie.title;
+    document.getElementById('prMeta').textContent = `${currentScMovie.year} · 評点 ${currentScMovie.vote}`;
+  } else {
+    document.getElementById('prNoScenario').classList.remove('hidden');
+    document.getElementById('prReady').classList.add('hidden');
+  }
+}
+
+async function generatePrompts() {
+  if (!currentScenario) return;
+  document.getElementById('prLoading').classList.remove('hidden');
+  document.getElementById('prOutput').classList.add('hidden');
+  const prompt = `あなたはSora（動画生成AI）のプロンプトエンジニアです。
+以下のYouTube Shortsナレーションシナリオを4〜6つのシーンに分割し、各シーンのSora向け動画生成プロンプトを作成してください。
+
+映画: ${currentScMovie.title}
+シナリオ:
+${currentScenario}
+
+ルール:
+- シーン分割は映像的に自然な区切りで
+- 各シーンの尺の合計が45〜50秒になるよう配分
+- Soraプロンプトは英語で具体的に（カメラアングル・照明・雰囲気・動き・色調を必ず含む）
+- 映画の実写ではなく「映画風の新規映像を生成する」イメージで
+
+JSON配列のみで返答（前置き・説明・バッククォート一切不要）:
+[{"num":1,"durationSec":数値,"description":"シーン内容（日本語）","soraPrompt":"英語プロンプト"}]`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:2000,messages:[{role:"user",content:prompt}]})
+    });
+    if (!res.ok) throw new Error(`Claude APIエラー: ${res.status}`);
+    const data = await res.json();
+    const raw = data.content.map(b=>b.text||'').join('');
+    const match = raw.match(/\[[\s\S]*\]/);
+    if (!match) throw new Error('応答のパースに失敗しました');
+    renderScenes(JSON.parse(match[0]));
+  } catch(e) { alert('生成に失敗しました: ' + e.message); }
+  finally { document.getElementById('prLoading').classList.add('hidden'); }
+}
+
+function renderScenes(scenes) {
+  const colors=['#e8c97a','#c45c3a','#7ab8e8','#7ae8b8','#c47ae8','#e87ab8'];
+  const total=scenes.reduce((s,sc)=>s+sc.durationSec,0);
+  document.getElementById('prTiming').innerHTML=scenes.map((sc,i)=>
+    `<div class="tv-seg" style="width:${sc.durationSec/total*100}%;background:${colors[i%colors.length]}"></div>`
+  ).join('');
+  document.getElementById('prScenes').innerHTML=scenes.map((sc,i)=>`
+    <div class="scene-card" style="border-top:2px solid ${colors[i%colors.length]}">
+      <div class="sc-header"><span class="sc-num">SCENE ${sc.num}</span><span class="sc-dur">⏱ ${sc.durationSec}秒</span></div>
+      <div class="sc-desc">${sc.description}</div>
+      <div class="sc-prompt-label">Sora Prompt</div>
+      <div class="sc-prompt" id="sp${i}">${sc.soraPrompt}</div>
+      <div style="margin-top:10px;"><button class="btn btn-ghost" style="font-size:0.6rem;padding:5px 12px;" onclick="copyEl('sp${i}')">COPY PROMPT</button></div>
+    </div>`).join('');
+  document.getElementById('prOutput').classList.remove('hidden');
+}
+
+function showErr(id, msg) {
+  const el=document.getElementById(id);
+  el.textContent='⚠ '+msg;
+  el.classList.remove('hidden');
+}
+function copyEl(id) {
+  navigator.clipboard.writeText(document.getElementById(id).textContent).then(showToast);
+}
+function showToast() {
+  const t=document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+</script>
+</body>
+</html>
